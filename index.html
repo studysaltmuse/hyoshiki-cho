@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>標識帖（Hyōshiki-chō）— 道路標識の稽古と図鑑</title>
+<meta name="description" content="日本の道路標識12種を大きな模式図で覚える帖。意味を当てる10問稽古、間違えた標識の優先出題、解放・星・位、今日の標識と連続記録つき。">
+<meta name="theme-color" content="#23272b">
+<meta name="color-scheme" content="light">
+<style>
+:root{
+  --asphalt:#23272b; --asphalt-2:#31373d; --paper:#f4f1e8; --surface:#fffdf6;
+  --ink:#22262a; --muted:#5c646b; --line:#d8d2c2;
+  --sign-blue:#1450a0; --sign-red:#c81e2b; --sign-yellow:#f2c200; --ok:#1d7a4f;
+  --radius-s:8px; --radius-m:12px; --radius-l:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+  line-height:1.65;font-size:16px}
+.skip{position:absolute;left:8px;top:-64px;background:var(--asphalt);color:#fff;
+  padding:12px 16px;border-radius:var(--radius-s);z-index:20;min-height:48px}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid var(--sign-blue);outline-offset:2px}
+header{background:var(--asphalt);color:#f7f4ea;padding:28px 16px 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:6px;
+  background:repeating-linear-gradient(90deg,#f7f4ea 0 44px,transparent 44px 76px);opacity:.85}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+h1{margin:0;font-size:clamp(1.9rem,6vw,2.7rem);letter-spacing:.04em;font-weight:800}
+h1 .en{display:block;font-size:.8rem;letter-spacing:.28em;color:#c9cfd4;font-weight:600;margin-top:4px}
+.lede{margin:10px 0 18px;max-width:42em;color:#e6e2d4}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-variant-numeric:tabular-nums;padding-bottom:14px}
+.stats b{font-size:1.25rem}
+.stats span{color:#c9cfd4;font-size:.85rem;display:block}
+main{padding:20px 0 64px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);
+  padding:20px;margin:0 0 20px;box-shadow:0 1px 2px rgba(35,39,43,.06),0 8px 24px rgba(35,39,43,.05)}
+h2{margin:0 0 6px;font-size:1.3rem}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.94rem}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:var(--radius-m);
+  border:1px solid var(--asphalt);background:var(--asphalt);color:#fff;cursor:pointer;
+  touch-action:manipulation}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:24px;align-items:start}
+.pole{display:flex;flex-direction:column;align-items:center}
+.signbox{width:min(260px,72vw);aspect-ratio:1;display:grid;place-items:center}
+.signbox svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(35,39,43,.25))}
+.polebar{width:12px;height:64px;background:linear-gradient(90deg,#9aa1a7,#c9ced2,#8b9298);border-radius:4px}
+.road{width:100%;height:18px;background:var(--asphalt-2);border-radius:4px;position:relative}
+.road::after{content:"";position:absolute;left:8px;right:8px;top:7px;height:4px;
+  background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 44px)}
+.qmeta{font-variant-numeric:tabular-nums;color:var(--muted);margin:0 0 8px}
+.qtext{font-size:1.15rem;font-weight:700;margin:0 0 14px}
+.choices{display:grid;gap:10px}
+.choice{text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);
+  display:flex;gap:12px;align-items:center}
+.choice .key{flex:none;width:28px;height:28px;border-radius:50%;background:var(--paper);
+  display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.choice.correct{border-color:var(--ok);background:#eaf5ee}
+.choice.wrong{border-color:var(--sign-red);background:#fbecec}
+.feedback{min-height:3.2em;margin:14px 0 0}
+.feedback .verdict{font-weight:800}
+.feedback .ok{color:var(--ok)} .feedback .ng{color:var(--sign-red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.entry{border:1px solid var(--line);border-radius:var(--radius-m);padding:14px;background:#fff}
+.entry.locked{opacity:.62}
+.entry .mini{height:104px;display:grid;place-items:center;margin-bottom:8px}
+.entry .mini svg{height:104px;width:104px}
+.entry h3{margin:0 0 2px;font-size:1.05rem}
+.entry p{margin:0;color:var(--muted);font-size:.9rem}
+.entry .meta{margin-top:8px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.stars{color:#b8860b;letter-spacing:.15em}
+.note{background:#fdf6d8;border:1px solid #e4d48a;border-radius:var(--radius-m);padding:12px 16px}
+footer{color:var(--muted);font-size:.9rem;padding:0 0 40px}
+footer a{display:inline-flex;align-items:center;min-height:48px;color:var(--sign-blue)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--asphalt);
+  color:#fff;padding:12px 18px;border-radius:var(--radius-m);opacity:0;pointer-events:none;
+  transition:opacity .2s;max-width:92vw;text-align:center;z-index:30}
+.toast.show{opacity:1}
+@media (max-width:640px){
+  .stage{grid-template-columns:1fr}
+  section{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .toast{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ進む</a>
+<header>
+  <div class="wrap">
+    <h1>標識帖<span class="en">HYŌSHIKI-CHŌ — ROAD SIGNS</span></h1>
+    <p class="lede">街で見かける道路標識12種を、大きな模式図で覚える帖です。意味を当てる稽古で標識の棚が開き、間違えた標識は優先して出題されます。赤い輪は禁止、青は義務・許可、黄色いひし形は警戒——色と形の言葉から読めるようになります。</p>
+    <div class="stats" aria-label="記録の概要">
+      <div><b id="statRank">見習い</b><span>位</span></div>
+      <div><b id="statCorrect">0</b><span>累計正解</span></div>
+      <div><b id="statOpen">6 / 12</b><span>開いた標識</span></div>
+      <div><b id="statBest">—</b><span>10問の自己ベスト</span></div>
+      <div><b id="statStreak">0日</b><span>今日の標識・連続</span></div>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section aria-labelledby="quiz-h">
+    <h2 id="quiz-h">標識の稽古</h2>
+    <p class="sub" id="quizSub">10問の稽古です。正解10回で次の3種、25回で最後の3種が開きます。数字キー1〜4でも答えられます。</p>
+    <div class="stage">
+      <div class="pole" aria-hidden="true">
+        <div class="signbox" id="signBox"></div>
+        <div class="polebar"></div>
+        <div class="road"></div>
+      </div>
+      <div>
+        <p class="qmeta" id="qMeta">稽古をはじめてください</p>
+        <p class="qtext" id="qText">この標識の意味は？</p>
+        <div class="choices" id="choices"></div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <div class="row">
+          <button type="button" id="startBtn">稽古をはじめる（10問）</button>
+          <button type="button" id="todayBtn" class="secondary">今日の標識に挑む</button>
+          <button type="button" id="nextBtn" hidden>次へ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="book-h">
+    <h2 id="book-h">標識の図鑑</h2>
+    <p class="sub">開いた標識の意味と、覚えどころです。正解3回・8回・15回で星が増えます。まだ開いていない標識は稽古の正解で開きます。</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section aria-labelledby="record-h">
+    <h2 id="record-h">記録</h2>
+    <p class="sub">記録はこのブラウザに保存されます。コピーして残したり、最初からやり直したりできます。</p>
+    <div class="note" id="shapeNote">色と形の言葉：赤い輪＝禁止、青い丸＝義務・許可、逆三角形＝一時停止か徐行、黄色いひし形＝この先に注意。</div>
+    <div class="row">
+      <button type="button" id="copyBtn" class="secondary">記録をコピーする</button>
+      <button type="button" id="resetBtn" class="secondary">記録を消す</button>
+      <button type="button" id="undoBtn" class="secondary" hidden>消去を取り消す</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a href="https://studysaltmuse.github.io/">Museの工房へ戻る</a>
+  <p>標識は模式図です。実際の標識や交通ルールは、公式の標識一覧と道路交通法で確認してください。</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+const SIGNS=[
+ {id:"stop",tier:0,name:"一時停止",meaning:"停止線の手前で完全に止まる",
+  point:"赤い逆三角形に「止まれ」。徐行では済まされず、車輪が止まるまでが義務です。"},
+ {id:"slow",tier:0,name:"徐行",meaning:"すぐ止まれる速さで進む",
+  point:"白い逆三角形に赤枠で「徐行」。止まる義務はないけれど、即座に止まれる速度まで落とします。"},
+ {id:"noentry",tier:0,name:"車両進入禁止",meaning:"この方向から車両は入れない",
+  point:"真っ赤な丸に白い横棒。一方通行の出口側などに立っています。"},
+ {id:"closed",tier:0,name:"通行止め",meaning:"車両も歩行者も通れない",
+  point:"白い丸に赤い輪と赤い横棒。進入禁止と違い、歩く人も通れません。"},
+ {id:"oneway",tier:0,name:"一方通行",meaning:"矢印の方向にだけ進める",
+  point:"青い長方形に白い矢印。逆向きに進むと進入禁止側から入ることになります。"},
+ {id:"noparking",tier:0,name:"駐車禁止",meaning:"駐車はできない（短い停車は可）",
+  point:"青い丸に赤い輪と斜線1本。人の乗り降りのような短い停車は許されます。"},
+ {id:"nostopping",tier:1,name:"駐停車禁止",meaning:"駐車も停車もできない",
+  point:"斜線が2本で×字。駐車禁止との違いは線の本数です。"},
+ {id:"speed40",tier:1,name:"最高速度（40）",meaning:"時速40kmを超えて走れない",
+  point:"赤い輪の中の数字が上限。数字が変われば上限も変わります。"},
+ {id:"direction",tier:1,name:"指定方向外進行禁止",meaning:"矢印の方向以外へは進めない",
+  point:"青い丸に白い矢印。直進だけ、左折だけ、のように進める向きが決まっています。"},
+ {id:"overtake",tier:2,name:"追越し禁止",meaning:"右側にはみ出して追い越せない",
+  point:"赤い輪の中に2台の車。はみ出しを伴わない追い抜きとは区別されます。"},
+ {id:"signal",tier:2,name:"信号機あり",meaning:"この先に信号機がある",
+  point:"黄色いひし形は警戒標識。この先の信号を見落とさないための予告です。"},
+ {id:"crossing",tier:2,name:"交差点あり",meaning:"この先に交差点がある",
+  point:"黄色いひし形に十字。見通しの悪い交差点への注意を促します。"}
+];
+const RANKS=[[0,"見習い"],[10,"標識読み"],[25,"街の案内人"],[50,"標識の達人"],[90,"道の目利き"],[140,"標識帖の主"]];
+const STORE_KEY="hyoshiki-cho-v1";
+
+/* ---------- pure helpers ---------- */
+function unlockedTier(totalCorrect){ return totalCorrect>=25?2:(totalCorrect>=10?1:0); }
+function rankFor(totalCorrect){
+  let r=RANKS[0][1]; for(const [n,name] of RANKS){ if(totalCorrect>=n) r=name; } return r;
+}
+function starsFor(correct){ return correct>=15?3:(correct>=8?2:(correct>=3?1:0)); }
+function localDateStr(d){
+  const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function isRealDate(s){
+  if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,dd]=s.split("-").map(Number);
+  const d=new Date(y,m-1,dd);
+  return d.getFullYear()===y&&d.getMonth()===m-1&&d.getDate()===dd;
+}
+function addDays(s,n){
+  const [y,m,dd]=s.split("-").map(Number);
+  return localDateStr(new Date(y,m-1,dd+n));
+}
+function streakOf(days,today){
+  const set=new Set(days); let cur=today, n=0;
+  if(!set.has(cur)) cur=addDays(cur,-1);
+  while(set.has(cur)){ n++; cur=addDays(cur,-1); }
+  return n;
+}
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function mulberry(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function todaySignId(dateStr,tier){
+  const pool=SIGNS.filter(s=>s.tier<=tier);
+  return pool[hashStr("hyoshiki:"+dateStr)%pool.length].id;
+}
+function emptyState(){ return {per:{},best:null,todayDays:[]}; }
+function totalCorrect(state){ return Object.values(state.per).reduce((a,v)=>a+v.correct,0); }
+function sanitize(raw,today){
+  const out=emptyState();
+  if(!raw||typeof raw!=="object") return out;
+  const ids=new Set(SIGNS.map(s=>s.id));
+  if(raw.per&&typeof raw.per==="object"){
+    for(const [id,v] of Object.entries(raw.per)){
+      if(!ids.has(id)||!v||typeof v!=="object") continue;
+      const answered=v.answered, correct=v.correct;
+      if(!Number.isInteger(answered)||!Number.isInteger(correct)) continue;
+      if(answered<0||correct<0||correct>answered||answered>100000) continue;
+      if(answered>0) out.per[id]={answered,correct};
+    }
+  }
+  if(Number.isInteger(raw.best)&&raw.best>=0&&raw.best<=10) out.best=raw.best;
+  if(Array.isArray(raw.todayDays)){
+    const seen=new Set();
+    for(const d of raw.todayDays){
+      if(isRealDate(d)&&d<=today&&!seen.has(d)){ seen.add(d); out.todayDays.push(d); }
+    }
+    out.todayDays.sort();
+    if(out.todayDays.length>366) out.todayDays=out.todayDays.slice(-366);
+  }
+  return out;
+}
+function pickQuestion(state,rng,excludeId){
+  const tier=unlockedTier(totalCorrect(state));
+  let pool=SIGNS.filter(s=>s.tier<=tier&&s.id!==excludeId);
+  if(!pool.length) pool=SIGNS.filter(s=>s.tier<=tier);
+  const weights=pool.map(s=>{
+    const p=state.per[s.id];
+    if(!p) return 3;
+    const wrong=p.answered-p.correct;
+    return 1+Math.min(6,wrong*2);
+  });
+  let sum=weights.reduce((a,b)=>a+b,0), r=rng()*sum;
+  for(let i=0;i<pool.length;i++){ r-=weights[i]; if(r<0) return pool[i]; }
+  return pool[pool.length-1];
+}
+function makeChoices(sign,rng){
+  const others=SIGNS.filter(s=>s.id!==sign.id);
+  for(let i=others.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [others[i],others[j]]=[others[j],others[i]]; }
+  const choices=[sign,...others.slice(0,3)];
+  for(let i=choices.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [choices[i],choices[j]]=[choices[j],choices[i]]; }
+  return choices;
+}
+
+/* ---------- sign drawings (schematic SVG) ---------- */
+function signSvg(id,label){
+  const red="#c81e2b", blue="#1450a0", yellow="#f2c200", ink="#22262a";
+  const open=`<svg viewBox="0 0 200 200" role="img" aria-label="${label||"道路標識の模式図"}">`;
+  const car=(x,y,c)=>`<g fill="${c}"><rect x="${x}" y="${y+14}" width="52" height="16" rx="5"/><path d="M${x+8} ${y+14} L${x+16} ${y} H${x+38} L${x+46} ${y+14} Z"/><circle cx="${x+13}" cy="${y+32}" r="6" fill="${ink}"/><circle cx="${x+40}" cy="${y+32}" r="6" fill="${ink}"/></g>`;
+  switch(id){
+    case "stop": return open+`<polygon points="100,178 14,34 186,34" fill="${red}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="100" y="86" text-anchor="middle" font-size="34" font-weight="800" fill="#fff">止まれ</text></svg>`;
+    case "slow": return open+`<polygon points="100,178 14,34 186,34" fill="#fff" stroke="${red}" stroke-width="14" stroke-linejoin="round"/><text x="100" y="92" text-anchor="middle" font-size="36" font-weight="800" fill="${ink}">徐行</text></svg>`;
+    case "noentry": return open+`<circle cx="100" cy="100" r="86" fill="${red}"/><rect x="34" y="84" width="132" height="32" rx="4" fill="#fff"/></svg>`;
+    case "closed": return open+`<circle cx="100" cy="100" r="80" fill="#fff" stroke="${red}" stroke-width="16"/><rect x="42" y="86" width="116" height="28" fill="${red}"/></svg>`;
+    case "oneway": return open+`<rect x="14" y="52" width="172" height="96" rx="8" fill="${blue}"/><path d="M36 88 H124 V64 L168 100 L124 136 V112 H36 Z" fill="#fff"/></svg>`;
+    case "noparking": return open+`<circle cx="100" cy="100" r="80" fill="${blue}" stroke="${red}" stroke-width="16"/><line x1="42" y1="42" x2="158" y2="158" stroke="${red}" stroke-width="16"/></svg>`;
+    case "nostopping": return open+`<circle cx="100" cy="100" r="80" fill="${blue}" stroke="${red}" stroke-width="16"/><line x1="42" y1="42" x2="158" y2="158" stroke="${red}" stroke-width="15"/><line x1="158" y1="42" x2="42" y2="158" stroke="${red}" stroke-width="15"/></svg>`;
+    case "speed40": return open+`<circle cx="100" cy="100" r="80" fill="#fff" stroke="${red}" stroke-width="16"/><text x="100" y="128" text-anchor="middle" font-size="76" font-weight="800" fill="${ink}">40</text></svg>`;
+    case "direction": return open+`<circle cx="100" cy="100" r="86" fill="${blue}"/><path d="M88 158 V84 H62 L100 40 L138 84 H112 V158 Z" fill="#fff"/></svg>`;
+    case "overtake": return open+`<circle cx="100" cy="100" r="80" fill="#fff" stroke="${red}" stroke-width="16"/>${car(38,66,"#3a3f45")}${car(104,104,red)}</svg>`;
+    case "signal": return open+`<polygon points="100,12 188,100 100,188 12,100" fill="${yellow}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/><rect x="80" y="48" width="40" height="104" rx="10" fill="${ink}"/><circle cx="100" cy="70" r="13" fill="${red}"/><circle cx="100" cy="100" r="13" fill="${yellow}"/><circle cx="100" cy="130" r="13" fill="#1d9e57"/></svg>`;
+    case "crossing": return open+`<polygon points="100,12 188,100 100,188 12,100" fill="${yellow}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/><path d="M88 44 H112 V88 H156 V112 H112 V156 H88 V112 H44 V88 H88 Z" fill="${ink}"/></svg>`;
+    default: return open+`</svg>`;
+  }
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={SIGNS,RANKS,unlockedTier,rankFor,starsFor,localDateStr,isRealDate,addDays,
+    streakOf,todaySignId,sanitize,pickQuestion,makeChoices,totalCorrect,signSvg,mulberry};
+}
+
+/* ---------- browser app ---------- */
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  const today=localDateStr(new Date());
+  let state=emptyState(), undoSnapshot=null;
+  try{ state=sanitize(JSON.parse(localStorage.getItem(STORE_KEY)||"null"),today); }catch(e){ state=emptyState(); }
+  let session=null; // {mode:'quiz'|'today', index, score, current, choices, answered}
+
+  function save(){
+    try{ localStorage.setItem(STORE_KEY,JSON.stringify(state)); return true; }
+    catch(e){ toast("保存できませんでした。ブラウザの保存領域を確認してください"); return false; }
+  }
+  let toastTimer=null;
+  function toast(msg){
+    const t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200);
+  }
+  function renderStats(){
+    const total=totalCorrect(state), tier=unlockedTier(total);
+    $("statRank").textContent=rankFor(total);
+    $("statCorrect").textContent=String(total);
+    $("statOpen").textContent=SIGNS.filter(s=>s.tier<=tier).length+" / "+SIGNS.length;
+    $("statBest").textContent=state.best===null?"—":state.best+" / 10";
+    $("statStreak").textContent=streakOf(state.todayDays,today)+"日";
+    const doneToday=state.todayDays.includes(today);
+    $("todayBtn").textContent=doneToday?"今日の標識（達成済み）":"今日の標識に挑む";
+  }
+  function renderBook(){
+    const tier=unlockedTier(totalCorrect(state));
+    $("book").innerHTML=SIGNS.map(s=>{
+      const openSign=s.tier<=tier, p=state.per[s.id]||{answered:0,correct:0};
+      const stars="★".repeat(starsFor(p.correct))+"☆".repeat(3-starsFor(p.correct));
+      if(!openSign){
+        return `<article class="entry locked"><div class="mini" aria-hidden="true"><svg viewBox="0 0 200 200"><rect x="30" y="30" width="140" height="140" rx="16" fill="#e8e2d2"/><text x="100" y="122" text-anchor="middle" font-size="64" font-weight="800" fill="#8a8271">?</text></svg></div>
+        <h3>まだ開いていない標識</h3><p>累計正解${s.tier===1?10:25}回で開きます。</p></article>`;
+      }
+      return `<article class="entry"><div class="mini">${signSvg(s.id,s.name+"の模式図")}</div>
+        <h3>${s.name}</h3><p><strong>${s.meaning}。</strong>${s.point}</p>
+        <p class="meta"><span class="stars" aria-label="星${starsFor(p.correct)}つ">${stars}</span>
+        正解 ${p.correct} / 回答 ${p.answered}</p></article>`;
+    }).join("");
+  }
+  function renderAll(){ renderStats(); renderBook(); }
+
+  function showQuestion(){
+    const s=session.current;
+    $("signBox").innerHTML=signSvg(s.id,"出題中の道路標識の模式図");
+    $("qMeta").textContent=session.mode==="today"
+      ? "今日の標識（1問）"+(state.todayDays.includes(today)?"・達成済み":"")
+      : `第${session.index+1}問 / 10問 ・ ここまで正解 ${session.score}`;
+    $("qText").textContent="この標識の意味は？";
+    $("feedback").innerHTML="";
+    $("nextBtn").hidden=true;
+    $("choices").innerHTML=session.choices.map((c,i)=>
+      `<button type="button" class="choice" data-id="${c.id}"><span class="key" aria-hidden="true">${i+1}</span><span>${c.name}：${c.meaning}</span></button>`
+    ).join("");
+    for(const btn of $("choices").querySelectorAll(".choice")){
+      btn.addEventListener("click",()=>answer(btn.dataset.id,btn));
+    }
+  }
+  function nextQuestion(excludeId){
+    const rng=Math.random;
+    session.current=session.mode==="today"
+      ? SIGNS.find(s=>s.id===todaySignId(today,unlockedTier(totalCorrect(state))))
+      : pickQuestion(state,rng,excludeId);
+    session.choices=makeChoices(session.current,rng);
+    session.answered=false;
+    showQuestion();
+  }
+  function answer(id,btn){
+    if(!session||session.answered) return;
+    session.answered=true;
+    const s=session.current, correct=id===s.id;
+    const before=JSON.stringify(state);
+    const p=state.per[s.id]||{answered:0,correct:0};
+    p.answered+=1; if(correct) p.correct+=1;
+    state.per[s.id]=p;
+    if(correct) session.score+=1;
+    let extra="";
+    if(session.mode==="today"&&correct&&!state.todayDays.includes(today)){
+      state.todayDays.push(today); state.todayDays.sort();
+      extra=` 今日の標識を達成しました（連続${streakOf(state.todayDays,today)}日）。`;
+    }
+    if(!save()){ state=sanitize(JSON.parse(before),today); }
+    for(const b of $("choices").querySelectorAll(".choice")){
+      b.disabled=true;
+      if(b.dataset.id===s.id) b.classList.add("correct");
+      else if(b===btn) b.classList.add("wrong");
+    }
+    $("feedback").innerHTML=
+      `<span class="verdict ${correct?"ok":"ng"}">${correct?"正解です":"残念"}</span> `+
+      `「${s.name}」——${s.meaning}。${s.point}${extra}`;
+    const last=session.mode==="today"||session.index>=9;
+    $("nextBtn").hidden=false;
+    $("nextBtn").textContent=last?"結果を見る":"次へ";
+    $("nextBtn").focus();
+    renderAll();
+  }
+  function finish(){
+    if(session.mode==="quiz"){
+      const score=session.score;
+      const isBest=state.best===null||score>state.best;
+      if(isBest){ state.best=score; save(); }
+      $("qMeta").textContent="稽古おわり";
+      $("qText").textContent=`10問中 ${score}問 正解でした`;
+      $("feedback").innerHTML=isBest&&score>0
+        ? "自己ベストを更新しました。図鑑の星も増えているか見てみてください。"
+        : "間違えた標識は次から優先して出題されます。もう一回どうぞ。";
+    }else{
+      $("qMeta").textContent="今日の標識おわり";
+      $("qText").textContent=session.score>0?"今日の標識、達成です":"今日の標識はまた明日";
+      $("feedback").innerHTML="通常の稽古（10問）もどうぞ。";
+    }
+    $("choices").innerHTML="";
+    $("nextBtn").hidden=true;
+    session=null;
+    renderAll();
+  }
+  $("startBtn").addEventListener("click",()=>{
+    session={mode:"quiz",index:0,score:0,current:null,choices:[],answered:false};
+    nextQuestion(null);
+  });
+  $("todayBtn").addEventListener("click",()=>{
+    session={mode:"today",index:0,score:0,current:null,choices:[],answered:false};
+    nextQuestion(null);
+  });
+  $("nextBtn").addEventListener("click",()=>{
+    if(!session) return;
+    if(session.mode==="today"||session.index>=9){ finish(); return; }
+    const prev=session.current.id;
+    session.index+=1;
+    nextQuestion(prev);
+  });
+  document.addEventListener("keydown",e=>{
+    if(!session||session.answered) return;
+    const n=Number(e.key);
+    if(n>=1&&n<=4){
+      const btn=$("choices").querySelectorAll(".choice")[n-1];
+      if(btn) answer(btn.dataset.id,btn);
+    }
+  });
+  $("copyBtn").addEventListener("click",async()=>{
+    const total=totalCorrect(state);
+    const lines=[`標識帖の記録（${today}）`,`位: ${rankFor(total)} / 累計正解: ${total}`,
+      `開いた標識: ${SIGNS.filter(s=>s.tier<=unlockedTier(total)).length}/${SIGNS.length}`,
+      `10問の自己ベスト: ${state.best===null?"—":state.best+"/10"}`,
+      `今日の標識・連続: ${streakOf(state.todayDays,today)}日`];
+    for(const s of SIGNS){
+      const p=state.per[s.id];
+      if(p) lines.push(`- ${s.name}: 正解${p.correct}/回答${p.answered} ${"★".repeat(starsFor(p.correct))}`);
+    }
+    try{ await navigator.clipboard.writeText(lines.join("\n")); toast("記録をコピーしました"); }
+    catch(e){ toast("コピーできませんでした"); }
+  });
+  $("resetBtn").addEventListener("click",()=>{
+    if(!confirm("標識帖の記録をすべて消しますか？")) return;
+    undoSnapshot=JSON.stringify(state);
+    state=emptyState();
+    if(save()){ toast("記録を消しました"); $("undoBtn").hidden=false; }
+    session=null; renderAll();
+  });
+  $("undoBtn").addEventListener("click",()=>{
+    if(!undoSnapshot) return;
+    state=sanitize(JSON.parse(undoSnapshot),today);
+    undoSnapshot=null; $("undoBtn").hidden=true;
+    if(save()) toast("記録を戻しました");
+    renderAll();
+  });
+
+  // initial display: today's sign as a teaser (not answered yet)
+  const teaser=SIGNS.find(s=>s.id===todaySignId(today,unlockedTier(totalCorrect(state))));
+  $("signBox").innerHTML=signSvg(teaser.id,"今日の標識の模式図");
+  renderAll();
+}
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
